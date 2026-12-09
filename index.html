@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0D1B2A">
+<title>JR常磐線（各駅停車）列車走行位置</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<script>
+  // ちらつき防止のため、CSSより先にテーマ属性を設定
+  try {
+    if (localStorage.getItem("theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<div id="app">
+
+  <header class="app-header">
+    <div class="app-header__left">
+      <img class="line-symbol-img" src="line-symbol.png" alt="" width="38" height="38">
+      <h1 class="app-header__title">JR常磐線（各駅停車）列車走行位置</h1>
+    </div>
+    <div class="app-header__right">
+      <div class="updated-label">最終更新</div>
+      <div id="updated-time" class="updated-time">--:--:--</div>
+    </div>
+  </header>
+
+  <div id="info-banner" class="info-banner" hidden>
+    <span class="info-banner__icon" aria-hidden="true">&#9888;</span>
+    <span id="info-banner__text"></span>
+  </div>
+
+  <main class="board-wrap">
+    <div id="board" class="board noscroll">
+      <!-- JSで生成 -->
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <span id="conn-status" class="conn-status"></span>
+    <span class="credit">出典: 公共交通オープンデータセンター（ODPT）</span>
+  </footer>
+
+  <button id="settings-btn" class="settings-btn" aria-label="設定">&#9881;</button>
+
+  <div id="settings-panel" class="settings-panel" hidden>
+    <div class="settings-panel-inner">
+      <h2>設定</h2>
+      <label class="settings-field">
+        ODPT アクセストークン（チャレンジ2026用）
+        <input id="api-key-input" type="text" placeholder="チャレンジ2026用のアクセストークン">
+      </label>
+      <label class="settings-field">
+        APIのベースURL（空なら下記の既定値）
+        <input id="api-base-input" type="text" placeholder="https://api-challenge.odpt.org/api/v4">
+      </label>
+      <p class="settings-note">
+        JR東日本の列車位置データは「公共交通オープンデータチャレンジ2026限定」です。
+        チャレンジ用のアクセストークン（通常のconsumerKeyとは別）が必要で、
+        既定ではチャレンジ用API（api-challenge.odpt.org）に接続します。
+        利用にはチャレンジ限定ライセンスの条件に従ってください。
+      </p>
+      <label class="theme-toggle">
+        黒基調（ダークテーマ）
+        <input id="theme-toggle-input" type="checkbox">
+      </label>
+      <p class="settings-note">
+        トークン未設定の場合はサンプルデータで動作を確認できます。
+        トークンの入手方法は <a href="https://developer.odpt.org/" target="_blank" rel="noopener">ODPT Developer サイト</a> の案内を確認してください。
+      </p>
+      <div class="settings-actions">
+        <button id="settings-save" class="btn btn--primary">保存して再読み込み</button>
+        <button id="settings-close" class="btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="stations.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
