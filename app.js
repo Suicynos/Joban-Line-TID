@@ -4,7 +4,7 @@ const INFO_POLL_MS = 90 * 1000;         // 運行情報: 90秒間隔
 const DELAY_THRESHOLD_SEC = 60;         // 1分以上の遅れからバッジ表示
 const STACK_VISIBLE_MAX = 2;            // 縦スタックで無条件表示する本数
 // 画面に表示される版数。sw.js の CACHE_NAME の版数と揃える（古いキャッシュが残っていないかの確認用）
-const APP_VERSION = "joban v10";
+const APP_VERSION = "joban v11";
 
 // 確認用パネル(URL末尾に ?debug=1 を付けると表示)に出す状態
 const dbg = {
@@ -139,10 +139,9 @@ async function fetchTrainInformation() {
   } else if (infoList.length === 0) {
     setInfoStatus(`運行情報: 本文が取得できません(該当${matched.length}件)`, true);
   } else if (infoList.every((i) => i.isNormal)) {
-    // 平常のときはバナーを出さない代わりに、動いていることが分かるよう小さく表示する
-    setInfoStatus(`運行情報: 平常(該当${matched.length}件)`, false);
+    setInfoStatus("", false);   // 平常運転のときも、画面上部の帯に運行情報が出る
   } else {
-    setInfoStatus("", false);   // 異常があるときは赤帯バナーが出る
+    setInfoStatus("", false);   // 異常があるときは、画面上部の赤い帯に出る
   }
   return infoList;
 }
@@ -418,16 +417,24 @@ function render(trains, infoList) {
   renderBanner(infoList);
 }
 
+// 画面上部の運行情報の帯。異常があれば赤、平常運転のときは緑で、いずれも運行情報を表示する。
+// 運行情報が取得できていない（0件）ときだけ非表示にする（理由は画面下の状態表示で確認できる）。
 function renderBanner(infoList) {
   const banner = document.getElementById("info-banner");
   const textEl = document.getElementById("info-banner__text");
-  const abnormal = infoList.find((i) => !i.isNormal);
-  if (abnormal) {
-    textEl.textContent = abnormal.text;
-    banner.hidden = false;
-  } else {
+  const iconEl = document.getElementById("info-banner__icon");
+  if (!infoList || infoList.length === 0) {
     banner.hidden = true;
+    return;
   }
+  const abnormal = infoList.filter((i) => !i.isNormal);
+  const hasAbnormal = abnormal.length > 0;
+  const shown = hasAbnormal ? abnormal : infoList;
+  const texts = [...new Set(shown.map((i) => i.text))];   // 同じ本文の重複は1つにまとめる
+  textEl.textContent = `運行情報　${texts.join(" ／ ")}`;
+  iconEl.textContent = hasAbnormal ? "\u26A0" : "\u2713";
+  banner.classList.toggle("info-banner--normal", !hasAbnormal);
+  banner.hidden = false;
 }
 
 function updateClock() {

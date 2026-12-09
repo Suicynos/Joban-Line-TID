@@ -1,4 +1,4 @@
-const CACHE_NAME = "joban-local-shell-v10";
+const CACHE_NAME = "joban-local-shell-v11";
 const SHELL_FILES = [
   "./",
   "./index.html",

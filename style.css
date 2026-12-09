@@ -113,6 +113,11 @@ html, body {
   gap: 8px;
 }
 
+/* 平常運転のとき（異常時の赤と区別するため緑。白文字で読めるよう濃い緑にしている） */
+.info-banner--normal {
+  background: #2e7d4f;
+}
+
 .info-banner__icon {
   font-size: 15px;
 }
